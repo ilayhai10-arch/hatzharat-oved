@@ -259,6 +259,18 @@
         </label>
         <input type="tel" id="employeeNumber" inputmode="numeric" autocomplete="off" placeholder="" />
         <p class="error-text" id="empError">חובה להזין מספר עובד · <span lang="si">කරුණාකර සේවක අංකය ඇතුළත් කරන්න</span></p>
+
+        <label class="field-label" id="uploadLabel" style="margin-top:18px">
+          צילום דרכון · <span lang="si">ගමන් බලපත්‍ර ඡායාරූපය</span> (PDF או JPG) <span class="req">* חובה</span>
+        </label>
+        <div class="upload-box" id="uploadBox">
+          <div class="upload-row">
+            <label class="upload-btn" for="passportInput">בחירת קובץ · <span lang="si">ගොනුවක් තෝරන්න</span></label>
+            <span class="file-name none" id="fileName">לא נבחר קובץ · <span lang="si">ගොනුවක් තෝරා නැත</span></span>
+          </div>
+          <input type="file" id="passportInput" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" aria-labelledby="uploadLabel" />
+          <p class="error-text" id="fileError">חובה לצרף צילום דרכון · <span lang="si">කරුණාකර ගමන් බලපත්‍ර ඡායාරූපය අමුණන්න</span></p>
+        </div>
         <div style="margin-top:16px">
           <button type="button" class="btn btn-primary" id="continueBtn">המשך לטופס · <span lang="si">ඉදිරියට</span></button>
         </div>
@@ -297,7 +309,7 @@
 
         <!-- Sinhala (fillable) -->
         <section class="card" lang="si" dir="ltr">
-          <div class="lang-head"><h2>සිංහල</h2><span class="tag" lang="he" dir="rtl">למילוי</span></div>
+          <div class="lang-head"><h2>සිංහල</h2></div>
           <div class="decl-text">
             <p>මම, පහත අත්සන් කළ <input class="fill w-name" type="text" id="f_full_name" autocomplete="name" aria-label="Full name" />, ගමන් බලපත්‍ර අංකය: <input class="fill w-pass" type="text" id="f_passport_number" aria-label="Passport number" />, <input class="fill w-street" type="text" id="f_street" aria-label="Street" /> වීදියේ පදිංචිව සිටින, මා සත්‍යය පැවසිය යුතු බවත්, එසේ නොකළහොත් නීතියෙන් නියම කර ඇති දඬුවම්වලට යටත් වන බවත් අවවාද ලැබීමෙන් පසු, මෙයින් ලිඛිතව ප්‍රකාශ කරමි:</p>
             <p>ඒ.අයි.ඒ රොෂල් කෝපරේෂන් සමාගමෙන් (ලියාපදිංචි අංකය 516887536) වාහනයක් ලබා ගැනීම සම්බන්ධයෙන් මම මෙම ප්‍රකාශය කරමි, පහත සඳහන් පරිදි:</p>
@@ -306,23 +318,8 @@
             <p>(3) මෙය මගේ නම බවත්, මෙය මගේ අත්සන බවත්, මගේ ප්‍රකාශයේ අන්තර්ගතය සත්‍ය බවත් මෙයින් ප්‍රකාශ කරමි.</p>
           </div>
           <div class="sig-date-row">
-            <span lang="he" dir="rtl">תאריך חתימה:</span>
+            <span>අත්සන් කළ දිනය:</span>
             <span class="blank"></span>
-          </div>
-        </section>
-
-        <!-- Passport photo upload (required) -->
-        <section class="card">
-          <label class="field-label" id="uploadLabel">
-            צילום דרכון · <span lang="si">ගමන් බලපත්‍ර ඡායාරූපය</span> (PDF או JPG) <span class="req">* חובה</span>
-          </label>
-          <div class="upload-box" id="uploadBox">
-            <div class="upload-row">
-              <label class="upload-btn" for="passportInput">בחירת קובץ · <span lang="si">ගොනුවක් තෝරන්න</span></label>
-              <span class="file-name none" id="fileName">לא נבחר קובץ · <span lang="si">ගොනුවක් තෝරා නැත</span></span>
-            </div>
-            <input type="file" id="passportInput" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" aria-labelledby="uploadLabel" />
-            <p class="error-text" id="fileError">חובה לצרף צילום דרכון · <span lang="si">කරුණාකර ගමන් බලපත්‍ර ඡායාරූපය අමුණන්න</span></p>
           </div>
 
           <!-- Read & understood (optional) -->
@@ -333,12 +330,10 @@
               <span lang="si">මම මෙම ප්‍රකාශය කියවා තේරුම් ගතිමි</span>
             </span>
           </label>
-        </section>
 
-        <!-- Signature pad (required) -->
-        <section class="card">
-          <label class="field-label">
-            חתימה · <span lang="si">අත්සන</span> <span class="req">* חובה</span>
+          <!-- Signature pad (required) — inside the declaration itself -->
+          <label class="field-label" style="margin-top:18px">
+            <span lang="si">අත්සන</span> <span class="req">*</span>
           </label>
           <div class="sig-wrap">
             <div class="sig-canvas-box" id="sigBox">
@@ -421,8 +416,16 @@
             empInput.focus();
             return;
           }
+          if (!fileInput.files || fileInput.files.length === 0) {
+            fileError.classList.add('show');
+            uploadBox.classList.add('has-error');
+            uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           empError.classList.remove('show');
           empInput.classList.remove('invalid');
+          fileError.classList.remove('show');
+          uploadBox.classList.remove('has-error');
           empDisplay.textContent = v;
           showStep('form');
           setupCanvas();
