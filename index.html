@@ -242,6 +242,8 @@
         .decl-text { font-size: 1rem; }
       }
     </style>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   </head>
   <body>
     <main class="wrap">
@@ -625,6 +627,39 @@
           }
         }
 
+        /* ---------- Render the filled form itself to a PDF (1:1 copy) ---------- */
+        function buildFormPdf(cb) {
+          if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) { cb(''); return; }
+          var el = document.getElementById('declForm');
+          submitBtn.style.visibility = 'hidden';
+          function done(b64) { submitBtn.style.visibility = ''; cb(b64); }
+          window.html2canvas(el, { scale: 1.5, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+            try {
+              var margin = 8, contentW = 210 - margin * 2, pageContentH = 297 - margin * 2;
+              var pxPerMm = canvas.width / contentW;
+              var pagePx = Math.floor(pageContentH * pxPerMm);
+              var pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+              var rendered = 0, page = 0;
+              while (rendered < canvas.height) {
+                var sliceH = Math.min(pagePx, canvas.height - rendered);
+                var sc = document.createElement('canvas');
+                sc.width = canvas.width; sc.height = sliceH;
+                var cx = sc.getContext('2d');
+                cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, sc.width, sc.height);
+                cx.drawImage(canvas, 0, rendered, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+                if (page > 0) pdf.addPage();
+                pdf.addImage(sc.toDataURL('image/jpeg', 0.85), 'JPEG', margin, margin, contentW, sliceH / pxPerMm);
+                rendered += sliceH; page++;
+              }
+              var blob = pdf.output('blob');
+              var r = new FileReader();
+              r.onload = function () { var str = String(r.result || ''); done(str.slice(str.indexOf(',') + 1)); };
+              r.onerror = function () { done(''); };
+              r.readAsDataURL(blob);
+            } catch (err) { done(''); }
+          }, function () { done(''); });
+        }
+
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           if (sending) return;
@@ -689,6 +724,12 @@
               signature_base64: sigData,
               submitted_at: now.toISOString()
             };
+            buildFormPdf(function (pdfB64) {
+              if (pdfB64) payload.form_pdf_base64 = pdfB64;
+              doSend(payload, emp, now);
+            });
+          };
+          function doSend(payload, emp, now) {
             fetch(ENDPOINT, {
               method: 'POST',
               mode: 'no-cors',
@@ -703,7 +744,7 @@
               submitBtn.disabled = false;
               submitBtn.innerHTML = submitBtnHtml;
             });
-          };
+          }
           reader.onerror = function () {
             sending = false;
             submitBtn.disabled = false;
