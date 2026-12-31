@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>הצהרת עובד — קבלה לאימייל</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef1f6;
+        --surface: #ffffff;
+        --surface-soft: #f4f6fa;
+        --ink: #16233c;
+        --ink-soft: #4a5a75;
+        --line: #d5dce8;
+        --brand: #16294d;
+        --brand-ink: #ffffff;
+        --brand-soft: #e8edf5;
+        --danger: #c22727;
+        --danger-bg: #fdf0f0;
+        --ok: #177245;
+        --ok-bg: #eaf6ef;
+        --focus: #2f6bd8;
+        --shadow: 0 1px 2px rgba(18, 32, 58, .06), 0 10px 30px rgba(18, 32, 58, .07);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1320;
+          --surface: #172136;
+          --surface-soft: #1e2a44;
+          --ink: #eef2f9;
+          --ink-soft: #a9b7cf;
+          --line: #33445f;
+          --brand: #7ea6e8;
+          --brand-ink: #0d1830;
+          --brand-soft: #223354;
+          --danger: #ff8a8a;
+          --danger-bg: #3a1d22;
+          --ok: #5fd598;
+          --ok-bg: #173327;
+          --focus: #8db4ff;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35);
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Heebo", "Noto Sans Sinhala", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      [lang="si"] { font-family: "Noto Sans Sinhala", "Heebo", system-ui, sans-serif; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 14px 48px; }
+
+      .page-head { text-align: center; margin: 10px 0 20px; }
+      .page-head h1 { margin: 0; font-size: 1.9rem; font-weight: 800; letter-spacing: -.01em; }
+      .page-head .si-sub { margin: 4px 0 0; font-size: 1.15rem; color: var(--ink-soft); font-weight: 600; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 20px 18px;
+        margin-bottom: 18px;
+      }
+
+      label.field-label { display: block; font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+      .req { color: var(--danger); font-weight: 700; }
+      .hint { color: var(--ink-soft); font-size: .92rem; margin-top: 6px; }
+
+      input[type="text"], input[type="tel"], input[type="date"] {
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      input:focus-visible, button:focus-visible, .upload-btn:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      #employeeNumber { width: 100%; font-size: 1.25rem; text-align: center; letter-spacing: .04em; padding: 12px; }
+      input.invalid { border-color: var(--danger); background: var(--danger-bg); }
+
+      .btn {
+        font: inherit;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        padding: 13px 20px;
+        min-height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--brand); color: var(--brand-ink); width: 100%; font-size: 1.1rem; }
+      .btn-primary[disabled] { opacity: .55; cursor: wait; }
+      .btn-ghost { background: var(--brand-soft); color: var(--ink); min-height: 40px; padding: 8px 14px; font-size: .95rem; }
+      .btn-clear { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); min-height: 40px; padding: 8px 16px; font-size: .95rem; }
+
+      .error-text { display: none; color: var(--danger); font-weight: 600; font-size: .95rem; margin-top: 8px; }
+      .error-text.show { display: block; }
+
+      .emp-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--brand-soft); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 14px; margin-bottom: 18px;
+      }
+      .emp-bar .num { font-weight: 800; font-size: 1.1rem; }
+
+      .lang-head {
+        display: flex; align-items: baseline; gap: 10px;
+        border-bottom: 2px solid var(--brand-soft);
+        padding-bottom: 8px; margin-bottom: 12px;
+      }
+      .lang-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+      .lang-head .tag { color: var(--ink-soft); font-size: .88rem; font-weight: 600; }
+
+      .decl-text { font-size: 1.06rem; line-height: 2.05; margin: 0; text-align: justify; }
+      .decl-text p { margin: 0 0 10px; }
+      .decl-text p:last-child { margin-bottom: 0; }
+      .blank { display: inline-block; min-width: 110px; border-bottom: 2px solid var(--ink-soft); height: 1em; vertical-align: baseline; }
+
+      /* Inline fill-in inputs inside the Sinhala text */
+      .fill {
+        display: inline-block;
+        border: none;
+        border-bottom: 2px solid var(--ink-soft);
+        border-radius: 0;
+        background: var(--surface-soft);
+        padding: 2px 8px;
+        margin: 0 2px;
+        font: inherit;
+        font-size: 1.02rem;
+        color: var(--ink);
+        text-align: center;
+        min-height: 2rem;
+        vertical-align: baseline;
+      }
+      .fill:focus { outline: none; border-bottom-color: var(--focus); background: var(--brand-soft); }
+      .fill.w-name { width: 200px; max-width: 62vw; }
+      .fill.w-pass { width: 160px; max-width: 50vw; }
+      .fill.w-street { width: 150px; max-width: 46vw; }
+      .fill.w-date { width: 168px; max-width: 52vw; }
+      .fill.w-type { width: 170px; max-width: 52vw; }
+      .fill.w-lic { width: 150px; max-width: 46vw; }
+
+      .sig-date-row { margin-top: 14px; font-size: 1.06rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+      /* Upload */
+      .upload-box {
+        border: 2px dashed var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        background: var(--surface-soft);
+      }
+      .upload-box.has-error { border-color: var(--danger); background: var(--danger-bg); }
+      .upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+      .upload-btn {
+        background: var(--brand); color: var(--brand-ink);
+        font-weight: 700; border-radius: 12px; cursor: pointer;
+        padding: 12px 20px; min-height: 48px;
+        display: inline-flex; align-items: center; gap: 8px; font-size: 1rem;
+      }
+      .file-name { font-weight: 600; word-break: break-all; }
+      .file-name.none { color: var(--ink-soft); font-weight: 400; }
+      #passportInput { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+      /* Read-confirm checkbox */
+      .check-row {
+        display: flex; align-items: flex-start; gap: 12px;
+        padding: 14px 4px; cursor: pointer; min-height: 48px;
+      }
+      .check-row input[type="checkbox"] { width: 26px; height: 26px; margin-top: 2px; accent-color: var(--brand); flex: none; cursor: pointer; }
+      .check-row .check-text { font-size: 1.05rem; font-weight: 600; }
+      .check-row .check-text .opt { color: var(--ink-soft); font-weight: 400; font-size: .92rem; }
+
+      /* Signature pad */
+      .sig-wrap { margin-top: 6px; }
+      .sig-canvas-box {
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+      }
+      .sig-canvas-box.has-error { border-color: var(--danger); }
+      .sig-canvas-box { touch-action: none; }
+      #sigCanvas { display: block; width: 100%; height: 210px; min-height: 210px; touch-action: none; -ms-touch-action: none; overscroll-behavior: contain; cursor: crosshair; }
+      .sig-hint {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: #8a97ad; font-size: 1rem; pointer-events: none; text-align: center; padding: 0 12px;
+      }
+      .sig-actions { display: flex; justify-content: flex-start; margin-top: 10px; }
+
+      .submit-error {
+        display: none;
+        background: var(--danger-bg); color: var(--danger);
+        border: 1.5px solid var(--danger); border-radius: 12px;
+        padding: 12px 14px; font-weight: 600; margin-bottom: 14px;
+      }
+      .submit-error.show { display: block; }
+
+      /* Success screen */
+      .success-card { text-align: center; padding: 36px 22px; }
+      .success-icon {
+        width: 74px; height: 74px; margin: 0 auto 16px;
+        border-radius: 50%; background: var(--ok-bg);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .success-icon svg { width: 40px; height: 40px; }
+      .success-card h2 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 800; }
+      .success-card .si-ok { font-size: 1.25rem; font-weight: 700; margin: 0 0 14px; }
+      .success-meta { color: var(--ink-soft); font-size: 1.02rem; margin: 0 0 22px; }
+      .success-meta strong { color: var(--ink); }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 480px) {
+        .wrap { padding: 14px 10px 40px; }
+        .card { padding: 16px 13px; }
+        .page-head h1 { font-size: 1.6rem; }
+        .decl-text { font-size: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="page-head">
+        <h1>הצהרת עובד</h1>
+        <p class="si-sub" lang="si">සේවක ප්‍රකාශය</p>
+      </div>
+
+      <!-- ===== Step 1: employee number ===== -->
+      <section class="card" id="stepEmp">
+        <label class="field-label" for="employeeNumber">
+          מספר עובד · <span lang="si">සේවක අංකය</span> <span class="req">*</span>
+        </label>
+        <input type="tel" id="employeeNumber" inputmode="numeric" autocomplete="off" placeholder="" />
+        <p class="error-text" id="empError">חובה להזין מספר עובד · <span lang="si">කරුණාකර සේවක අංකය ඇතුළත් කරන්න</span></p>
+        <div style="margin-top:16px">
+          <button type="button" class="btn btn-primary" id="continueBtn">המשך לטופס · <span lang="si">ඉදිරියට</span></button>
+        </div>
+      </section>
+
+      <!-- ===== Step 2: the declaration form ===== -->
+      <form id="declForm" novalidate hidden>
+        <div class="emp-bar">
+          <div>מספר עובד · <span lang="si">සේවක අංකය</span>: <span class="num" id="empDisplay"></span></div>
+          <button type="button" class="btn btn-ghost" id="editEmpBtn">עריכה · <span lang="si">සංස්කරණය</span></button>
+        </div>
+
+        <!-- Hebrew (read-only) -->
+        <section class="card" lang="he">
+          <div class="lang-head"><h2>עברית</h2><span class="tag">לקריאה בלבד</span></div>
+          <div class="decl-text">
+            <p>אני הח"מ <span class="blank"></span>, דרכון מס': <span class="blank"></span>, המתגורר ברח' <span class="blank"></span>, לאחר שהוזהרתי כי עליי לומר אמת וכי אהיה צפוי לעונשים הקבועים בחוק אם לא אעשה כן, מצהיר בזאת בכתב כדלקמן:</p>
+            <p>אני עושה הצהרה זו בהמשך לקבלת רכב מחברת א.י.א רושל תאגיד בע"מ (ח.פ 516887536) והכל כאמור להלן:</p>
+            <p>(1) הנני מצהיר בזאת כי ביום <span class="blank"></span> קיבלתי רכב מסוג <span class="blank"></span> מ.ר. <span class="blank"></span> מחברת א.י.א רושל תאגיד בע"מ (ח.פ 516887536).</p>
+            <p>(2) מיום האמור מעלה אני אחראי אישית על כל דו"ח תנועה ו/או הזמנה למשפט שיתקבל בגין שימוש ברכב.</p>
+            <p>(3) הנני מצהיר בזאת כי זהו שמי, זו חתימתי ותוכן הצהרתי אמת.</p>
+          </div>
+        </section>
+
+        <!-- English (read-only) -->
+        <section class="card" lang="en" dir="ltr">
+          <div class="lang-head"><h2>English</h2><span class="tag">Read only</span></div>
+          <div class="decl-text">
+            <p>I, the undersigned <span class="blank"></span>, ID: <span class="blank"></span>, residing at <span class="blank"></span> St., after being warned that I must tell the truth and that I will be subject to the penalties stipulated by law if I do not do so, hereby declare in writing as follow:</p>
+            <p>I am making this declaration further to receive a vehicle from AIA Roshal Corporation Ltd. (P.F. 516887536) and everything as stated below:</p>
+            <p>1. I declare that on <span class="blank"></span> I received a vehicle of type <span class="blank"></span> license number: <span class="blank"></span> from AIA Roshal Corporation Ltd. (516887536)</p>
+            <p>2. From the date mentioned above, I am personally responsible for any traffic report and/or court summons that will be received for using this vehicle.</p>
+            <p>3. I declare that this is my name, this is my signature and the contents of my declaration are true.</p>
+          </div>
+        </section>
+
+        <!-- Sinhala (fillable) -->
+        <section class="card" lang="si" dir="ltr">
+          <div class="lang-head"><h2>සිංහල</h2><span class="tag" lang="he" dir="rtl">למילוי</span></div>
+          <div class="decl-text">
+            <p>මම, පහත අත්සන් කළ <input class="fill w-name" type="text" id="f_full_name" autocomplete="name" aria-label="Full name" />, ගමන් බලපත්‍ර අංකය: <input class="fill w-pass" type="text" id="f_passport_number" aria-label="Passport number" />, <input class="fill w-street" type="text" id="f_street" aria-label="Street" /> වීදියේ පදිංචිව සිටින, මා සත්‍යය පැවසිය යුතු බවත්, එසේ නොකළහොත් නීතියෙන් නියම කර ඇති දඬුවම්වලට යටත් වන බවත් අවවාද ලැබීමෙන් පසු, මෙයින් ලිඛිතව ප්‍රකාශ කරමි:</p>
+            <p>ඒ.අයි.ඒ රොෂල් කෝපරේෂන් සමාගමෙන් (ලියාපදිංචි අංකය 516887536) වාහනයක් ලබා ගැනීම සම්බන්ධයෙන් මම මෙම ප්‍රකාශය කරමි, පහත සඳහන් පරිදි:</p>
+            <p>(1) <input class="fill w-date" type="date" id="f_vehicle_date" aria-label="Vehicle received date" /> දින මම ඒ.අයි.ඒ රොෂල් කෝපරේෂන් සමාගමෙන් (ලියාපදිංචි අංකය 516887536) <input class="fill w-type" type="text" id="f_vehicle_type" aria-label="Vehicle type" /> වර්ගයේ, ලියාපදිංචි අංකය <input class="fill w-lic" type="text" id="f_license_number" aria-label="License number" /> දරන වාහනයක් ලබා ගත් බව මෙයින් ප්‍රකාශ කරමි.</p>
+            <p>(2) ඉහත සඳහන් දිනයේ සිට, මෙම වාහනය භාවිතා කිරීම සම්බන්ධයෙන් ලැබෙන ඕනෑම රථවාහන වාර්තාවක් සහ/හෝ අධිකරණ කැඳවීමක් සඳහා මම පෞද්ගලිකව වගකිව යුතු බව මෙයින් ප්‍රකාශ කරමි.</p>
+            <p>(3) මෙය මගේ නම බවත්, මෙය මගේ අත්සන බවත්, මගේ ප්‍රකාශයේ අන්තර්ගතය සත්‍ය බවත් මෙයින් ප්‍රකාශ කරමි.</p>
+          </div>
+          <div class="sig-date-row">
+            <span lang="he" dir="rtl">תאריך חתימה:</span>
+            <input class="fill w-date" type="date" id="f_signature_date" aria-label="Signature date" />
+          </div>
+        </section>
+
+        <!-- Passport photo upload (required) -->
+        <section class="card">
+          <label class="field-label" id="uploadLabel">
+            צילום דרכון · <span lang="si">ගමන් බලපත්‍ර ඡායාරූපය</span> (PDF או JPG) <span class="req">* חובה</span>
+          </label>
+          <div class="upload-box" id="uploadBox">
+            <div class="upload-row">
+              <label class="upload-btn" for="passportInput">בחירת קובץ · <span lang="si">ගොනුවක් තෝරන්න</span></label>
+              <span class="file-name none" id="fileName">לא נבחר קובץ · <span lang="si">ගොනුවක් තෝරා නැත</span></span>
+            </div>
+            <input type="file" id="passportInput" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" aria-labelledby="uploadLabel" />
+            <p class="error-text" id="fileError">חובה לצרף צילום דרכון · <span lang="si">කරුණාකර ගමන් බලපත්‍ර ඡායාරූපය අමුණන්න</span></p>
+          </div>
+
+          <!-- Read & understood (optional) -->
+          <label class="check-row" for="readConfirmed">
+            <input type="checkbox" id="readConfirmed" />
+            <span class="check-text">
+              קראתי והבנתי את ההצהרה <span class="opt">(לא חובה)</span><br />
+              <span lang="si">මම මෙම ප්‍රකාශය කියවා තේරුම් ගතිමි</span>
+            </span>
+          </label>
+        </section>
+
+        <!-- Signature pad (required) -->
+        <section class="card">
+          <label class="field-label">
+            חתימה · <span lang="si">අත්සන</span> <span class="req">* חובה</span>
+          </label>
+          <div class="sig-wrap">
+            <div class="sig-canvas-box" id="sigBox">
+              <canvas id="sigCanvas"></canvas>
+              <div class="sig-hint" id="sigHint">חתום כאן באצבע · <span lang="si">මෙහි අත්සන් කරන්න</span></div>
+            </div>
+            <p class="error-text" id="sigError">חובה לחתום לפני השליחה · <span lang="si">යැවීමට පෙර අත්සන් කිරීම අනිවාර්යයි</span></p>
+            <div class="sig-actions">
+              <button type="button" class="btn btn-clear" id="clearSigBtn">ניקוי חתימה · <span lang="si">මකන්න</span></button>
+            </div>
+          </div>
+        </section>
+
+        <div class="submit-error" id="submitError" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">שליחת ההצהרה · <span lang="si">ප්‍රකාශය යවන්න</span></button>
+        <p class="hint" style="text-align:center">ההצהרה נשלחת באימייל למשרד · <span lang="si">ප්‍රකාශය කාර්යාලයට විද්‍යුත් තැපෑලෙන් යවනු ලැබේ</span></p>
+      </form>
+
+      <!-- ===== Success screen ===== -->
+      <section class="card success-card" id="stepSuccess" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>ההצהרה נשלחה בהצלחה</h2>
+        <p class="si-ok" lang="si">ප්‍රකාශය සාර්ථකව යවා ඇත</p>
+        <p class="success-meta">
+          מספר עובד · <span lang="si">සේවක අංකය</span>: <strong id="successEmp"></strong><br />
+          שעת שליחה · <span lang="si">යැවූ වේලාව</span>: <strong id="successTime"></strong>
+        </p>
+        <button type="button" class="btn btn-primary" id="againBtn">מילוי טופס נוסף · <span lang="si">තවත් පෝරමයක් පුරවන්න</span></button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var ENDPOINT = 'https://formsubmit.co/ajax/jarvis-0890@muse.ai';
+
+        var stepEmp = document.getElementById('stepEmp');
+        var form = document.getElementById('declForm');
+        var stepSuccess = document.getElementById('stepSuccess');
+        var empInput = document.getElementById('employeeNumber');
+        var empError = document.getElementById('empError');
+        var empDisplay = document.getElementById('empDisplay');
+        var continueBtn = document.getElementById('continueBtn');
+        var editEmpBtn = document.getElementById('editEmpBtn');
+
+        var fileInput = document.getElementById('passportInput');
+        var fileName = document.getElementById('fileName');
+        var fileError = document.getElementById('fileError');
+        var uploadBox = document.getElementById('uploadBox');
+
+        var sigCanvas = document.getElementById('sigCanvas');
+        var sigBox = document.getElementById('sigBox');
+        var sigHint = document.getElementById('sigHint');
+        var sigError = document.getElementById('sigError');
+        var clearSigBtn = document.getElementById('clearSigBtn');
+
+        var submitBtn = document.getElementById('submitBtn');
+        var submitError = document.getElementById('submitError');
+        var submitBtnHtml = submitBtn.innerHTML;
+
+        var hasSignature = false;
+        var sigStrokes = [];
+        var sending = false;
+
+        function showStep(which) {
+          stepEmp.hidden = which !== 'emp';
+          form.hidden = which !== 'form';
+          stepSuccess.hidden = which !== 'success';
+          window.scrollTo(0, 0);
+        }
+
+        /* ---------- Step 1: employee number ---------- */
+        function goToForm() {
+          var v = empInput.value.trim();
+          if (!v) {
+            empError.classList.add('show');
+            empInput.classList.add('invalid');
+            empInput.focus();
+            return;
+          }
+          empError.classList.remove('show');
+          empInput.classList.remove('invalid');
+          empDisplay.textContent = v;
+          showStep('form');
+          setupCanvas();
+          requestAnimationFrame(function () { setupCanvas(); });
+        }
+        continueBtn.addEventListener('click', goToForm);
+        empInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goToForm(); } });
+        empInput.addEventListener('input', function () {
+          empError.classList.remove('show');
+          empInput.classList.remove('invalid');
+        });
+        editEmpBtn.addEventListener('click', function () { showStep('emp'); empInput.focus(); });
+
+        /* ---------- Passport file ---------- */
+        fileInput.addEventListener('change', function () {
+          if (fileInput.files && fileInput.files.length > 0) {
+            fileName.textContent = fileInput.files[0].name;
+            fileName.classList.remove('none');
+            fileError.classList.remove('show');
+            uploadBox.classList.remove('has-error');
+          } else {
+            fileName.innerHTML = 'לא נבחר קובץ · <span lang="si">ගොනුවක් තෝරා නැත</span>';
+            fileName.classList.add('none');
+          }
+        });
+
+        /* ---------- Signature pad (touch-first, stroke-based) ---------- */
+        var SIG_H = 210;
+        var ctx = sigCanvas.getContext('2d');
+        var sigDrawing = false;
+        var sigPointerId = null;
+        var sigCurrent = null;
+        var sigSized = false;
+        var sigResizeTimer = null;
+
+        function sigCssSize() {
+          var r = sigCanvas.getBoundingClientRect();
+          return { w: r.width || 0, h: r.height || SIG_H };
+        }
+        function sigHasInk() {
+          for (var i = 0; i < sigStrokes.length; i++) {
+            if (sigStrokes[i] && sigStrokes[i].length > 0) return true;
+          }
+          return false;
+        }
+        function sigSyncState() {
+          hasSignature = sigHasInk();
+          sigHint.style.display = hasSignature ? 'none' : 'flex';
+          if (hasSignature) {
+            sigError.classList.remove('show');
+            sigBox.classList.remove('has-error');
+          }
+        }
+        function sigStyleCtx() {
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#14264a';
+          ctx.fillStyle = '#14264a';
+        }
+        function sigRedraw() {
+          var s = sigCssSize();
+          if (!s.w) return;
+          ctx.clearRect(0, 0, s.w, s.h);
+          sigStyleCtx();
+          for (var i = 0; i < sigStrokes.length; i++) {
+            var st = sigStrokes[i];
+            if (!st || !st.length) continue;
+            ctx.beginPath();
+            ctx.moveTo(st[0].x * s.w, st[0].y * s.h);
+            if (st.length === 1) {
+              ctx.lineTo(st[0].x * s.w + 0.1, st[0].y * s.h + 0.1);
+            } else {
+              for (var j = 1; j < st.length; j++) ctx.lineTo(st[j].x * s.w, st[j].y * s.h);
+            }
+            ctx.stroke();
+          }
+        }
+        function setupCanvas() {
+          var s = sigCssSize();
+          if (!s.w) return;
+          var dpr = window.devicePixelRatio || 1;
+          var bw = Math.round(s.w * dpr);
+          var bh = Math.round(s.h * dpr);
+          if (sigSized && sigCanvas.width === bw && sigCanvas.height === bh) return;
+          sigCanvas.width = bw;
+          sigCanvas.height = bh;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sigStyleCtx();
+          sigSized = true;
+          sigRedraw();
+        }
+        function sigPoint(e) {
+          var r = sigCanvas.getBoundingClientRect();
+          var w = r.width || 1, h = r.height || 1;
+          var x = (e.clientX - r.left) / w;
+          var y = (e.clientY - r.top) / h;
+          if (x < 0) x = 0; if (x > 1) x = 1;
+          if (y < 0) y = 0; if (y > 1) y = 1;
+          return { x: x, y: y };
+        }
+        function sigDrawSegment(a, b) {
+          var s = sigCssSize();
+          if (!s.w) return;
+          sigStyleCtx();
+          ctx.beginPath();
+          ctx.moveTo(a.x * s.w, a.y * s.h);
+          ctx.lineTo(b.x * s.w, b.y * s.h);
+          ctx.stroke();
+        }
+        sigCanvas.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          setupCanvas();
+          sigDrawing = true;
+          sigPointerId = e.pointerId;
+          try { sigCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+          var p = sigPoint(e);
+          sigCurrent = [p];
+          sigStrokes.push(sigCurrent);
+          var s = sigCssSize();
+          sigStyleCtx();
+          ctx.beginPath();
+          ctx.moveTo(p.x * s.w, p.y * s.h);
+          ctx.lineTo(p.x * s.w + 0.1, p.y * s.h + 0.1);
+          ctx.stroke();
+          sigSyncState();
+        });
+        sigCanvas.addEventListener('pointermove', function (e) {
+          if (!sigDrawing || e.pointerId !== sigPointerId || !sigCurrent) return;
+          e.preventDefault();
+          var evts = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+          if (!evts || !evts.length) evts = [e];
+          for (var i = 0; i < evts.length; i++) {
+            var p = sigPoint(evts[i]);
+            var prev = sigCurrent[sigCurrent.length - 1];
+            if (prev && prev.x === p.x && prev.y === p.y) continue;
+            sigCurrent.push(p);
+            if (prev) sigDrawSegment(prev, p);
+          }
+        });
+        function sigEnd(e) {
+          if (!sigDrawing) return;
+          if (e && e.pointerId != null && sigPointerId != null && e.pointerId !== sigPointerId) return;
+          if (e && e.cancelable) e.preventDefault();
+          sigDrawing = false;
+          sigPointerId = null;
+          if (sigCurrent && sigCurrent.length === 0) {
+            var idx = sigStrokes.indexOf(sigCurrent);
+            if (idx >= 0) sigStrokes.splice(idx, 1);
+          }
+          sigCurrent = null;
+          sigSyncState();
+        }
+        sigCanvas.addEventListener('pointerup', sigEnd);
+        sigCanvas.addEventListener('pointercancel', sigEnd);
+        /* Fallbacks for older mobile WebViews: block scroll while touching the pad */
+        sigCanvas.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+        sigCanvas.addEventListener('touchmove', function (e) { if (sigDrawing) e.preventDefault(); }, { passive: false });
+        function sigOnResize() {
+          if (form.hidden) return;
+          clearTimeout(sigResizeTimer);
+          sigResizeTimer = setTimeout(function () { sigSized = false; setupCanvas(); }, 80);
+        }
+        window.addEventListener('resize', sigOnResize);
+        window.addEventListener('orientationchange', sigOnResize);
+        if (window.ResizeObserver) {
+          try { new ResizeObserver(function () { sigOnResize(); }).observe(sigBox); } catch (err) {}
+        }
+        function sigClear() {
+          sigStrokes = [];
+          sigCurrent = null;
+          sigDrawing = false;
+          sigPointerId = null;
+          hasSignature = false;
+          setupCanvas();
+          sigRedraw();
+          sigHint.style.display = 'flex';
+          sigError.classList.remove('show');
+          sigBox.classList.remove('has-error');
+        }
+        clearSigBtn.addEventListener('click', function (e) { e.preventDefault(); sigClear(); });
+
+        /* ---------- Submit ---------- */
+        function fieldVal(id) {
+          var el = document.getElementById(id);
+          return el ? el.value.trim() : '';
+        }
+
+        function canvasBlob(cb) {
+          setupCanvas();
+          sigRedraw();
+          if (sigCanvas.toBlob) {
+            sigCanvas.toBlob(function (b) { cb(b); }, 'image/png');
+          } else {
+            var data = sigCanvas.toDataURL('image/png');
+            var parts = data.split(',');
+            var bin = atob(parts[1]);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            cb(new Blob([arr], { type: 'image/png' }));
+          }
+        }
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (sending) return;
+          submitError.classList.remove('show');
+
+          var emp = empInput.value.trim();
+          var firstBad = null;
+
+          if (!emp) {
+            showStep('emp');
+            empError.classList.add('show');
+            empInput.classList.add('invalid');
+            empInput.focus();
+            return;
+          }
+
+          if (!fileInput.files || fileInput.files.length === 0) {
+            fileError.classList.add('show');
+            uploadBox.classList.add('has-error');
+            firstBad = uploadBox;
+          }
+          if (!hasSignature) {
+            sigError.classList.add('show');
+            sigBox.classList.add('has-error');
+            if (!firstBad) firstBad = sigBox;
+          }
+          if (firstBad) {
+            firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          sending = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'שולח… · යවමින්…';
+
+          canvasBlob(function (sigBlob) {
+            var now = new Date();
+            var fd = new FormData();
+            fd.append('employee_number', emp);
+            fd.append('full_name', fieldVal('f_full_name'));
+            fd.append('passport_number', fieldVal('f_passport_number'));
+            fd.append('street', fieldVal('f_street'));
+            fd.append('vehicle_date', fieldVal('f_vehicle_date'));
+            fd.append('vehicle_type', fieldVal('f_vehicle_type'));
+            fd.append('license_number', fieldVal('f_license_number'));
+            fd.append('signature_date', fieldVal('f_signature_date'));
+            fd.append('read_confirmed', document.getElementById('readConfirmed').checked ? 'true' : 'false');
+            fd.append('passport_photo', fileInput.files[0]);
+            if (sigBlob) {
+              var sigFile;
+              try { sigFile = new File([sigBlob], 'signature.png', { type: 'image/png' }); }
+              catch (err) { sigFile = sigBlob; }
+              fd.append('signature', sigFile);
+            }
+            fd.append('_subject', emp + ' הצהרת עובד');
+            fd.append('_template', 'table');
+            fd.append('submitted_at', now.toISOString());
+
+            fetch(ENDPOINT, {
+              method: 'POST',
+              body: fd,
+              headers: { 'Accept': 'application/json' }
+            }).then(function (res) {
+              return res.text().then(function (txt) {
+                var data = null;
+                try { data = JSON.parse(txt); } catch (err) {}
+                var ok = res.ok && (!data || data.success === 'true' || data.success === true);
+                if (!ok) throw new Error('send failed');
+                onSuccess(emp, now);
+              });
+            }).catch(function () {
+              onFailure();
+            }).finally(function () {
+              sending = false;
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = submitBtnHtml;
+            });
+          });
+        });
+
+        function onSuccess(emp, when) {
+          document.getElementById('successEmp').textContent = emp;
+          var fmt = new Intl.DateTimeFormat('he-IL', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+          document.getElementById('successTime').textContent = fmt.format(when);
+          showStep('success');
+        }
+
+        function onFailure() {
+          submitError.innerHTML = 'השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב — הנתונים שמילאתם נשמרו.<br /><span lang="si">යැවීම අසාර්ථක විය. කරුණාකර නැවත උත්සාහ කරන්න.</span>';
+          submitError.classList.add('show');
+          submitError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        /* ---------- Fill another form ---------- */
+        document.getElementById('againBtn').addEventListener('click', function () {
+          form.reset();
+          empInput.value = '';
+          fileName.innerHTML = 'לא נבחר קובץ · <span lang="si">ගොනුවක් තෝරා නැත</span>';
+          fileName.classList.add('none');
+          fileError.classList.remove('show');
+          uploadBox.classList.remove('has-error');
+          sigError.classList.remove('show');
+          sigBox.classList.remove('has-error');
+          submitError.classList.remove('show');
+          sigStrokes = [];
+          sigCurrent = null;
+          sigDrawing = false;
+          sigPointerId = null;
+          hasSignature = false;
+          sigSized = false;
+          if (sigSized === false && ctx) { try { ctx.clearRect(0, 0, 9999, 9999); } catch (err) {} }
+          sigHint.style.display = 'flex';
+          showStep('emp');
+          empInput.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
