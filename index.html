@@ -373,7 +373,7 @@
 
     <script>
       (function () {
-        var ENDPOINT = 'https://formsubmit.co/ajax/jarvis-0890@muse.ai';
+        var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzpbOmz2D8ea2gMGOiN8EMv_vCKnkVZqlBPRaPaYRcPxwMkDeXXTuIijwgNb6ZRTvwGdQ/exec';
 
         var stepEmp = document.getElementById('stepEmp');
         var form = document.getElementById('declForm');
@@ -660,41 +660,42 @@
           submitBtn.disabled = true;
           submitBtn.textContent = 'שולח… · යවමින්…';
 
-          canvasBlob(function (sigBlob) {
-            var now = new Date();
-            var fd = new FormData();
-            fd.append('employee_number', emp);
-            fd.append('full_name', fieldVal('f_full_name'));
-            fd.append('passport_number', fieldVal('f_passport_number'));
-            fd.append('street', fieldVal('f_street'));
-            fd.append('vehicle_date', fieldVal('f_vehicle_date'));
-            fd.append('vehicle_type', fieldVal('f_vehicle_type'));
-            fd.append('license_number', fieldVal('f_license_number'));
-            fd.append('signature_date', fieldVal('f_signature_date'));
-            fd.append('read_confirmed', document.getElementById('readConfirmed').checked ? 'true' : 'false');
-            fd.append('passport_photo', fileInput.files[0]);
-            if (sigBlob) {
-              var sigFile;
-              try { sigFile = new File([sigBlob], 'signature.png', { type: 'image/png' }); }
-              catch (err) { sigFile = sigBlob; }
-              fd.append('signature', sigFile);
-            }
-            fd.append('_subject', emp + ' הצהרת עובד');
-            fd.append('_template', 'table');
-            fd.append('submitted_at', now.toISOString());
-
+          var photoFile = fileInput.files[0];
+          var now = new Date();
+          var reader = new FileReader();
+          reader.onload = function () {
+            var dataUrl = String(reader.result || '');
+            var comma = dataUrl.indexOf(',');
+            var photoB64 = comma >= 0 ? dataUrl.slice(comma + 1) : '';
+            var nameParts = (photoFile.name || '').split('.');
+            var ext = nameParts.length > 1 ? '.' + nameParts.pop().toLowerCase() : '.jpg';
+            var sigData = '';
+            try { setupCanvas(); sigRedraw(); sigData = sigCanvas.toDataURL('image/png'); } catch (err) {}
+            var payload = {
+              employee_number: emp,
+              fields: {
+                full_name: fieldVal('f_full_name'),
+                passport_number: fieldVal('f_passport_number'),
+                street: fieldVal('f_street'),
+                vehicle_date: fieldVal('f_vehicle_date'),
+                vehicle_type: fieldVal('f_vehicle_type'),
+                license_number: fieldVal('f_license_number'),
+                signature_date: fieldVal('f_signature_date')
+              },
+              read_confirmed: document.getElementById('readConfirmed').checked,
+              passport_base64: photoB64,
+              passport_mime: photoFile.type || 'image/jpeg',
+              passport_ext: ext,
+              signature_base64: sigData,
+              submitted_at: now.toISOString()
+            };
             fetch(ENDPOINT, {
               method: 'POST',
-              body: fd,
-              headers: { 'Accept': 'application/json' }
-            }).then(function (res) {
-              return res.text().then(function (txt) {
-                var data = null;
-                try { data = JSON.parse(txt); } catch (err) {}
-                var ok = res.ok && (!data || data.success === 'true' || data.success === true);
-                if (!ok) throw new Error('send failed');
-                onSuccess(emp, now);
-              });
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: JSON.stringify(payload)
+            }).then(function () {
+              onSuccess(emp, now);
             }).catch(function () {
               onFailure();
             }).finally(function () {
@@ -702,7 +703,14 @@
               submitBtn.disabled = false;
               submitBtn.innerHTML = submitBtnHtml;
             });
-          });
+          };
+          reader.onerror = function () {
+            sending = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = submitBtnHtml;
+            onFailure();
+          };
+          reader.readAsDataURL(photoFile);
         });
 
         function onSuccess(emp, when) {
