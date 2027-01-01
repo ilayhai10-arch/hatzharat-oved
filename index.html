@@ -288,7 +288,6 @@
       <form id="declForm" novalidate hidden>
         <div class="emp-bar">
           <div>מספר עובד · <span lang="si">සේවක අංකය</span>: <span class="num" id="empDisplay"></span></div>
-          <button type="button" class="btn btn-ghost" id="editEmpBtn">עריכה · <span lang="si">සංස්කරණය</span></button>
         </div>
 
         <!-- Hebrew (read-only) -->
@@ -391,7 +390,6 @@
         var empError = document.getElementById('empError');
         var empDisplay = document.getElementById('empDisplay');
         var continueBtn = document.getElementById('continueBtn');
-        var editEmpBtn = document.getElementById('editEmpBtn');
 
         var fileInput = document.getElementById('passportInput');
         var fileName = document.getElementById('fileName');
@@ -456,7 +454,6 @@
           empError.classList.remove('show');
           empInput.classList.remove('invalid');
         });
-        editEmpBtn.addEventListener('click', function () { showStep('emp'); empInput.focus(); });
 
         /* ---------- Passport file ---------- */
         fileInput.addEventListener('change', function () {
