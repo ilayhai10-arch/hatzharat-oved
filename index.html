@@ -330,15 +330,6 @@
             <span class="blank"></span>
           </div>
 
-          <!-- Read & understood (optional) -->
-          <label class="check-row" for="readConfirmed">
-            <input type="checkbox" id="readConfirmed" />
-            <span class="check-text">
-              קראתי והבנתי את ההצהרה <span class="opt">(לא חובה)</span><br />
-              <span lang="si">මම මෙම ප්‍රකාශය කියවා තේරුම් ගතිමි</span>
-            </span>
-          </label>
-
           <!-- Signature (required) — a field in the form; tapping it opens the signing box -->
           <label class="field-label" style="margin-top:18px">
             <span lang="si">අත්සන</span> <span class="req">*</span>
@@ -786,7 +777,7 @@
                 license_number: fieldVal('f_license_number'),
                 signature_date: fieldVal('f_signature_date')
               },
-              read_confirmed: document.getElementById('readConfirmed').checked,
+              read_confirmed: false,
               passport_base64: photoB64,
               passport_mime: photoFile.type || 'image/jpeg',
               passport_ext: ext,
